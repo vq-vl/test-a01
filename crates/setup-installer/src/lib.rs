@@ -176,7 +176,11 @@ where
                 opts.mode = Mode::Version;
                 return Ok(opts);
             }
-            "--silent" | "--yes" => opts.mode = Mode::Silent,
+            "--silent" | "--yes" => {
+                if opts.mode != Mode::Uninstall {
+                    opts.mode = Mode::Silent;
+                }
+            }
             "--cli" => opts.mode = Mode::Cli,
             "--gui" => opts.mode = Mode::Gui,
             "--verify" => opts.mode = Mode::Verify,
@@ -1320,6 +1324,18 @@ mod tests {
         assert_eq!(parse_args(["--dry-run".into()]).unwrap().mode, Mode::DryRun);
         assert_eq!(
             parse_args(["--uninstall".into(), "--purge-config".into()])
+                .unwrap()
+                .mode,
+            Mode::Uninstall
+        );
+        assert_eq!(
+            parse_args(["--uninstall".into(), "--silent".into()])
+                .unwrap()
+                .mode,
+            Mode::Uninstall
+        );
+        assert_eq!(
+            parse_args(["--silent".into(), "--uninstall".into()])
                 .unwrap()
                 .mode,
             Mode::Uninstall

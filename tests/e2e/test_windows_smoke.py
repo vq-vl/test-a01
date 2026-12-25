@@ -132,7 +132,10 @@ def _pty_wait_for_regex(ws: Any, pattern: re.Pattern[str], *, timeout: float = 1
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
-        msg = ws.recv_json(timeout=remaining)
+        try:
+            msg = ws.recv_json(timeout=remaining)
+        except TimeoutError:
+            break
         if msg.get("type") == "data":
             buf.append(str(msg.get("data", "")))
             clean = _strip_ansi("".join(buf))

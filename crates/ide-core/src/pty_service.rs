@@ -27,14 +27,17 @@ pub enum PtyEvent {
 pub fn default_shell_path() -> PathBuf {
     #[cfg(windows)]
     {
+        if let Some(pwsh) = crate::cpp_toolchain::find_tool_path(&["powershell.exe"]) {
+            return clean_win_path(&pwsh);
+        }
+        if let Some(cmd_exe) = crate::cpp_toolchain::find_tool_path(&["cmd.exe"]) {
+            return clean_win_path(&cmd_exe);
+        }
         for dir in bundled_toolchain_dirs() {
             let bash = dir.join("bash.exe");
             if bash.is_file() {
-                return bash;
+                return clean_win_path(&bash);
             }
-        }
-        if let Some(pwsh) = crate::cpp_toolchain::find_tool_path(&["powershell.exe"]) {
-            return pwsh;
         }
         PathBuf::from("cmd.exe")
     }
@@ -56,6 +59,12 @@ pub fn default_shell_path() -> PathBuf {
         }
         PathBuf::from("/bin/sh")
     }
+}
+
+#[cfg(windows)]
+fn clean_win_path(path: &Path) -> PathBuf {
+    let raw = path.to_string_lossy();
+    PathBuf::from(codenova_common::fs_safe::strip_windows_verbatim(&raw).into_owned())
 }
 
 pub struct PtySession {
@@ -85,6 +94,34 @@ impl PtySession {
 
         let shell = default_shell_path();
         let mut cmd = CommandBuilder::new(&shell);
+        #[cfg(windows)]
+        {
+            let is_powershell = shell
+                .file_name()
+                .and_then(|n| n.to_str())
+                .map(|s| {
+                    let lower = s.to_ascii_lowercase();
+                    lower == "powershell.exe" || lower == "powershell" || lower == "pwsh.exe"
+                })
+                .unwrap_or(false);
+            if is_powershell {
+                cmd.arg("-NoLogo");
+            }
+            let mut paths: Vec<PathBuf> = bundled_toolchain_dirs()
+                .into_iter()
+                .map(|p| clean_win_path(&p))
+                .collect();
+            if let Some(existing) = std::env::var_os("PATH") {
+                paths.extend(std::env::split_paths(&existing));
+            }
+            if let Ok(joined) = std::env::join_paths(paths) {
+                cmd.env("PATH", joined);
+            }
+            if cwd.is_dir() {
+                cmd.cwd(clean_win_path(cwd));
+            }
+        }
+        #[cfg(not(windows))]
         if cwd.is_dir() {
             cmd.cwd(cwd);
         }
