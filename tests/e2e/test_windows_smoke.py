@@ -149,7 +149,7 @@ def _pty_wait_for_regex(ws: Any, pattern: re.Pattern[str], *, timeout: float = 1
             )
     raise AssertionError(
         f"Timed out waiting for ConPTY regex {pattern.pattern!r}; "
-        f"saw {_strip_ansi(''.join(buf))[-600:]!r}"
+        f"saw {_strip_ansi(''.join(buf))[-600:]!r}; raw={''.join(buf)[-600:]!r}"
     )
 
 

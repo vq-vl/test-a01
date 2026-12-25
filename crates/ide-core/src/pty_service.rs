@@ -67,6 +67,29 @@ fn clean_win_path(path: &Path) -> PathBuf {
     PathBuf::from(codenova_common::fs_safe::strip_windows_verbatim(&raw).into_owned())
 }
 
+#[cfg(any(windows, test))]
+fn count_dsr_queries(tail: &mut String, chunk: &str) -> usize {
+    const DSR: &str = "\x1b[6n";
+    let mut combined = String::with_capacity(tail.len() + chunk.len());
+    combined.push_str(tail);
+    combined.push_str(chunk);
+    let mut count = 0usize;
+    let mut search_from = 0usize;
+    while let Some(pos) = combined[search_from..].find(DSR) {
+        count += 1;
+        search_from += pos + DSR.len();
+    }
+    let rem = &combined[search_from..];
+    let keep = rem.len().min(DSR.len() - 1);
+    let mut start = rem.len() - keep;
+    while start < rem.len() && !rem.is_char_boundary(start) {
+        start += 1;
+    }
+    tail.clear();
+    tail.push_str(&rem[start..]);
+    count
+}
+
 pub struct PtySession {
     master: Mutex<Box<dyn MasterPty + Send>>,
     writer: Mutex<Box<dyn Write + Send>>,
@@ -169,11 +192,22 @@ impl PtySession {
         thread::spawn(move || {
             let mut buf = [0u8; PTY_READ_BUF_SIZE];
             let mut pending_utf8 = Vec::new();
+            #[cfg(windows)]
+            let mut dsr_tail = String::new();
             loop {
                 match reader.read(&mut buf) {
                     Ok(0) => break,
                     Ok(n) => {
                         let text = decode_utf8_streaming(&mut pending_utf8, &buf[..n]);
+                        #[cfg(windows)]
+                        if !text.is_empty() && !session_flag.closed.load(Ordering::Relaxed) {
+                            // portable-pty 0.9.0 passes PSEUDOCONSOLE_INHERIT_CURSOR, which
+                            // emits ESC[6n and stalls ConPTY output/close until replied to.
+                            let hits = count_dsr_queries(&mut dsr_tail, &text);
+                            for _ in 0..hits {
+                                let _ = session_flag.write(b"\x1b[1;1R");
+                            }
+                        }
                         if !text.is_empty() && tx.blocking_send(PtyEvent::Data(text)).is_err() {
                             break;
                         }
@@ -427,5 +461,15 @@ mod tests {
         assert!(output.contains("CNVA_PTY_TEST_OK"), "pty output={output:?}");
         assert_eq!(exit_code, Some(5));
         mgr.kill_all();
+    }
+
+    #[test]
+    fn count_dsr_queries_handles_split_and_multiple_queries() {
+        let mut tail = String::new();
+        assert_eq!(count_dsr_queries(&mut tail, "hello"), 0);
+        assert_eq!(count_dsr_queries(&mut tail, "abc\x1b["), 0);
+        assert_eq!(count_dsr_queries(&mut tail, "6nxyz\x1b[6n\x1b[6n"), 3);
+        assert_eq!(count_dsr_queries(&mut tail, "tiếng Việt\x1b"), 0);
+        assert_eq!(count_dsr_queries(&mut tail, "[6n"), 1);
     }
 }
