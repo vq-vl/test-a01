@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-#[cfg(any(unix, test))]
 use std::time::Duration;
 
 use codenova_common::process::kill_process_group;
@@ -170,6 +169,11 @@ impl PtySession {
 
         let (tx, rx) = mpsc::channel::<PtyEvent>(PTY_CHANNEL_CAPACITY);
         let (exit_tx, exit_rx) = oneshot::channel::<i32>();
+        let exit_sent = Arc::new(AtomicBool::new(false));
+        #[cfg(windows)]
+        let waiter_tx = tx.clone();
+        #[cfg(windows)]
+        let waiter_exit_sent = Arc::clone(&exit_sent);
 
         // Reap the child on a dedicated waiter thread to prevent zombies and capture exit code.
         thread::spawn(move || {
@@ -178,6 +182,16 @@ impl PtySession {
                 Err(_) => -1,
             };
             let _ = exit_tx.send(code);
+            #[cfg(windows)]
+            {
+                // ConPTY may keep the output pipe open after the child exits until
+                // ClosePseudoConsole runs. Drain briefly, then emit Exit so clients
+                // do not deadlock waiting on EOF before closing the session.
+                thread::sleep(Duration::from_millis(250));
+                if !waiter_exit_sent.swap(true, Ordering::AcqRel) {
+                    let _ = waiter_tx.blocking_send(PtyEvent::Exit(code));
+                }
+            }
         });
 
         let session = Arc::new(Self {
@@ -189,6 +203,7 @@ impl PtySession {
         });
 
         let session_flag = Arc::clone(&session);
+        let reader_exit_sent = Arc::clone(&exit_sent);
         thread::spawn(move || {
             let mut buf = [0u8; PTY_READ_BUF_SIZE];
             let mut pending_utf8 = Vec::new();
@@ -221,7 +236,9 @@ impl PtySession {
                 let _ = tx.blocking_send(PtyEvent::Data(tail));
             }
             let code = exit_rx.blocking_recv().unwrap_or(-1);
-            let _ = tx.blocking_send(PtyEvent::Exit(code));
+            if !reader_exit_sent.swap(true, Ordering::AcqRel) {
+                let _ = tx.blocking_send(PtyEvent::Exit(code));
+            }
         });
 
         Ok((session, rx))
