@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeNova — C++ IDE</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/workbench.css">
+  <link rel="stylesheet" href="/styles/editor.css">
+  <link rel="stylesheet" href="/styles/panels.css">
+  <link rel="stylesheet" href="/styles/modals.css">
+</head>
+<body>
+  <div class="workbench" id="workbench" data-theme="dark">
+    <!-- Top Title & Quick Actions Bar -->
+    <header class="titlebar" aria-label="Title Bar">
+      <div class="titlebar-left">
+        <span class="brand" id="brand-badge" title="CodeNova C++ IDE">
+          <span class="brand-logo" id="brand-logo"></span>
+          <span>CodeNova</span>
+        </span>
+        <span class="workspace-pill" id="workspace-name" title="Active Workspace">No Workspace</span>
+      </div>
+
+      <div class="titlebar-center">
+        <button type="button" class="titlebar-search-btn" id="btn-quick-open-bar" aria-label="Quick Open Files" title="Quick Open (Ctrl+P)">
+          <span class="titlebar-search-label">Search files…</span>
+          <kbd>Ctrl+P</kbd>
+        </button>
+      </div>
+
+      <div class="titlebar-right">
+        <button type="button" class="tb-btn" id="btn-build" aria-label="Build" title="Build C++ (Ctrl+Shift+B)">
+          <span class="icon" data-icon="build"></span><span class="tb-label">Build</span>
+        </button>
+        <button type="button" class="tb-btn primary" id="btn-build-run" aria-label="Build and Run" title="Build &amp; Run (F5)">
+          <span class="icon" data-icon="play"></span><span class="tb-label">Run</span>
+        </button>
+        <button type="button" class="tb-btn danger hidden" id="btn-stop-run" aria-label="Stop Process" title="Stop (Shift+F5)">
+          <span class="icon" data-icon="stop"></span><span class="tb-label">Stop</span>
+        </button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" class="tb-btn icon-only" id="btn-toggle-sidebar" aria-label="Toggle Sidebar" title="Toggle Sidebar (Ctrl+B)">
+          <span class="icon" data-icon="sidebar"></span>
+        </button>
+        <button type="button" class="tb-btn icon-only" id="btn-toggle-panel" aria-label="Toggle Panel" title="Toggle Panel (Ctrl+J)">
+          <span class="icon" data-icon="panel"></span>
+        </button>
+        <button type="button" class="tb-btn icon-only" id="btn-doctor-top" aria-label="Toolchain Doctor" title="Toolchain Doctor">
+          <span class="icon" data-icon="doctor"></span>
+        </button>
+        <button type="button" class="tb-btn icon-only" id="btn-palette-top" aria-label="Command Palette" title="Command Palette (Ctrl+Shift+P)">
+          <span class="icon" data-icon="palette"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workbench Body -->
+    <div class="workbench-body">
+      <!-- Activity Bar -->
+      <nav class="activity-bar" aria-label="Activity Bar">
+        <div class="activity-group">
+          <button type="button" class="activity-btn active" data-view="explorer" aria-label="Explorer" title="Explorer">
+            <span class="icon" data-icon="explorer"></span>
+          </button>
+          <button type="button" class="activity-btn" data-view="search" aria-label="Search" title="Search Workspace">
+            <span class="icon" data-icon="search"></span>
+          </button>
+          <button type="button" class="activity-btn" data-view="debug" aria-label="Debug" title="Debug (GDB)">
+            <span class="icon" data-icon="debug"></span>
+          </button>
+        </div>
+        <div class="activity-group">
+          <button type="button" class="activity-btn" id="btn-activity-shortcuts" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts">
+            <span class="icon" data-icon="shortcuts"></span>
+          </button>
+          <button type="button" class="activity-btn" id="btn-activity-settings" aria-label="Settings" title="Settings (Ctrl+,)">
+            <span class="icon" data-icon="settings"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Collapsible Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar" role="complementary">
+        <!-- Explorer View -->
+        <section class="sidebar-view" id="view-explorer" aria-label="Explorer View">
+          <div class="sidebar-header">
+            <span>Explorer</span>
+            <div class="sidebar-actions">
+              <button type="button" class="icon-btn" id="btn-new-file" aria-label="New File" title="New File">
+                <span class="icon" data-icon="filePlus"></span>
+              </button>
+              <button type="button" class="icon-btn" id="btn-new-folder" aria-label="New Folder" title="New Folder">
+                <span class="icon" data-icon="folderPlus"></span>
+              </button>
+              <button type="button" class="icon-btn" id="btn-new-project" aria-label="New C++ Project" title="New C++ Project">
+                <span class="icon" data-icon="sparkle"></span>
+              </button>
+              <button type="button" class="icon-btn" id="btn-open-folder" aria-label="Open Folder" title="Open Folder">
+                <span class="icon" data-icon="folderOpen"></span>
+              </button>
+              <button type="button" class="icon-btn" id="btn-refresh-tree" aria-label="Refresh Explorer" title="Refresh">
+                <span class="icon" data-icon="refresh"></span>
+              </button>
+            </div>
+          </div>
+          <div class="explorer-ws-label" id="explorer-ws-label">WORKSPACE</div>
+          <div class="explorer-tree" id="explorer-tree" role="tree" aria-label="Workspace Files" tabindex="0"></div>
+        </section>
+
+        <!-- Search View -->
+        <section class="sidebar-view hidden" id="view-search" aria-label="Search View">
+          <div class="sidebar-header">
+            <span>Search</span>
+            <div class="sidebar-actions">
+              <button type="button" class="icon-btn" id="btn-search-clear" aria-label="Clear Search" title="Clear Search">
+                <span class="icon" data-icon="close"></span>
+              </button>
+            </div>
+          </div>
+          <div class="search-box-wrap">
+            <div class="search-input-row">
+              <input type="text" id="workspace-search-input" aria-label="Search Workspace" placeholder="Search across workspace…" autocomplete="off" spellcheck="false">
+              <button type="button" class="toggle-chip" id="btn-search-case" aria-label="Match Case" aria-pressed="false" title="Match Case">Aa</button>
+              <button type="button" class="toggle-chip" id="btn-search-regex" aria-label="Use Regular Expression" aria-pressed="false" title="Regular Expression">.*</button>
+            </div>
+            <div class="search-meta">
+              <span id="search-summary">Type to search</span>
+              <span id="search-error" class="find-error"></span>
+            </div>
+          </div>
+          <div class="search-results" id="search-results" role="list" aria-label="Search Results"></div>
+        </section>
+
+        <!-- Debug View -->
+        <section class="sidebar-view hidden" id="view-debug" aria-label="Debug View">
+          <div class="sidebar-header">
+            <span>Debug (GDB)</span>
+            <span class="status-pill" id="debug-status-pill">idle</span>
+          </div>
+          <div class="debug-controls">
+            <button type="button" class="debug-btn primary" id="dbg-start" aria-label="Start Debug">Start Debug</button>
+            <button type="button" class="debug-btn" id="dbg-continue" aria-label="Continue" disabled>Continue</button>
+            <button type="button" class="debug-btn" id="dbg-next" aria-label="Step Over" disabled>Step Over</button>
+            <button type="button" class="debug-btn" id="dbg-step" aria-label="Step Into" disabled>Step Into</button>
+            <button type="button" class="debug-btn" id="dbg-finish" aria-label="Finish" disabled>Finish</button>
+            <button type="button" class="debug-btn" id="dbg-pause" aria-label="Pause" disabled>Pause</button>
+            <button type="button" class="debug-btn danger" id="dbg-stop" aria-label="Stop Debug" disabled>Stop Debug</button>
+          </div>
+          <div class="debug-sections">
+            <div class="debug-section">
+              <div class="debug-section-title">Breakpoints</div>
+              <div class="debug-list" id="dbg-breakpoints-list"></div>
+            </div>
+            <div class="debug-section">
+              <div class="debug-section-title">Call Stack</div>
+              <div class="debug-list" id="dbg-stack-list"></div>
+            </div>
+            <div class="debug-section">
+              <div class="debug-section-title">Local Variables</div>
+              <div class="debug-list" id="dbg-locals-list"></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Vertical Sidebar Resizer -->
+      <div class="splitter splitter-vertical" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize Sidebar"></div>
+
+      <!-- Main Right Column: Editor Group + Bottom Panel -->
+      <div class="main-column">
+        <main class="editor-group" id="editor-group" aria-label="Editor Area">
+          <!-- Open Tabs -->
+          <div class="tab-bar" id="tab-bar" role="tablist" aria-label="Open Editors"></div>
+
+          <!-- Breadcrumbs -->
+          <div class="breadcrumbs hidden" id="breadcrumbs" aria-label="Breadcrumbs"></div>
+
+          <!-- Welcome View -->
+          <section class="welcome-view" id="welcome-view" aria-label="Welcome">
+            <div class="welcome-card">
+              <div class="welcome-hero">
+                <div class="welcome-logo" id="welcome-logo"></div>
+                <div>
+                  <h1>Welcome to CodeNova</h1>
+                  <p>Fast, offline C++20/23 desktop IDE powered by Rust</p>
+                </div>
+              </div>
+              <div class="welcome-section">
+                <h2>Start</h2>
+                <div class="welcome-actions">
+                  <button type="button" class="welcome-action-btn" id="welcome-open-folder">
+                    <span class="icon" data-icon="folderOpen"></span><span>Open Folder…</span>
+                  </button>
+                  <button type="button" class="welcome-action-btn" id="welcome-new-project">
+                    <span class="icon" data-icon="sparkle"></span><span>New C++ Project…</span>
+                  </button>
+                  <button type="button" class="welcome-action-btn" id="welcome-doctor">
+                    <span class="icon" data-icon="doctor"></span><span>Toolchain Doctor</span>
+                  </button>
+                  <button type="button" class="welcome-action-btn" id="welcome-settings">
+                    <span class="icon" data-icon="settings"></span><span>Open Settings</span>
+                  </button>
+                  <button type="button" class="welcome-action-btn" id="welcome-shortcuts">
+                    <span class="icon" data-icon="shortcuts"></span><span>Keyboard Shortcuts</span>
+                  </button>
+                </div>
+                <div id="welcome-recent-wrap" class="hidden" style="margin-top: 14px;">
+                  <h2>Recent Workspaces</h2>
+                  <div class="recent-list" id="welcome-recent-list"></div>
+                </div>
+              </div>
+              <div class="welcome-section">
+                <h2>Quick Shortcuts</h2>
+                <div class="welcome-shortcuts">
+                  <div class="shortcut-row"><span>Command Palette</span><kbd>Ctrl+Shift+P</kbd></div>
+                  <div class="shortcut-row"><span>Quick Open File</span><kbd>Ctrl+P</kbd></div>
+                  <div class="shortcut-row"><span>Build C++ Project</span><kbd>Ctrl+Shift+B</kbd></div>
+                  <div class="shortcut-row"><span>Build &amp; Run</span><kbd>F5</kbd></div>
+                  <div class="shortcut-row"><span>Run Only</span><kbd>Ctrl+F5</kbd></div>
+                  <div class="shortcut-row"><span>Go to Symbol</span><kbd>Ctrl+Shift+O</kbd></div>
+                  <div class="shortcut-row"><span>Format Document</span><kbd>Shift+Alt+F</kbd></div>
+                  <div class="shortcut-row"><span>Toggle Terminal</span><kbd>Ctrl+`</kbd></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Overlay Code Editor -->
+          <div class="editor-shell hidden" id="editor-shell">
+            <!-- Find & Replace Bar -->
+            <div class="find-widget hidden" id="find-widget" role="region" aria-label="Find and Replace">
+              <div class="find-row">
+                <input type="text" class="find-input" id="find-input" aria-label="Find" placeholder="Find" autocomplete="off" spellcheck="false">
+                <button type="button" class="toggle-chip" id="find-case" aria-label="Match Case" aria-pressed="false" title="Match Case">Aa</button>
+                <button type="button" class="toggle-chip" id="find-regex" aria-label="Use Regular Expression" aria-pressed="false" title="Regex">.*</button>
+                <span class="find-count" id="find-count">0/0</span>
+                <button type="button" class="icon-btn" id="find-prev" aria-label="Previous Match" title="Previous Match (Shift+Enter)">
+                  <span class="icon" data-icon="arrowUp"></span>
+                </button>
+                <button type="button" class="icon-btn" id="find-next" aria-label="Next Match" title="Next Match (Enter)">
+                  <span class="icon" data-icon="arrowDown"></span>
+                </button>
+                <button type="button" class="icon-btn" id="find-close" aria-label="Close Find" title="Close (Escape)">
+                  <span class="icon" data-icon="close"></span>
+                </button>
+              </div>
+              <div class="find-row hidden" id="replace-row">
+                <input type="text" class="find-input" id="replace-input" aria-label="Replace" placeholder="Replace" autocomplete="off" spellcheck="false">
+                <button type="button" class="tb-btn" id="replace-one" aria-label="Replace">Replace</button>
+                <button type="button" class="tb-btn" id="replace-all" aria-label="Replace All">Replace All</button>
+              </div>
+              <div class="find-error hidden" id="find-error"></div>
+            </div>
+
+            <div class="editor-workspace">
+              <div class="editor-gutter" id="editor-gutter" aria-label="Line Gutter">
+                <div class="gutter-inner" id="gutter-inner"></div>
+              </div>
+              <div class="editor-stage" id="editor-stage">
+                <div class="editor-active-line" id="editor-active-line" aria-hidden="true"></div>
+                <pre class="editor-highlight editor-layer" id="editor-highlight" aria-hidden="true"><code class="editor-code" id="editor-code"></code></pre>
+                <textarea class="editor-input editor-layer" id="editor-textarea" aria-label="Code Editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off"></textarea>
+                <div class="completion-popup hidden" id="completion-popup" role="listbox" aria-label="Code Completion"></div>
+                <div class="hover-tooltip hidden" id="hover-tooltip" role="tooltip"></div>
+              </div>
+              <div class="minimap" id="editor-minimap" aria-label="Minimap">
+                <canvas class="minimap-canvas" id="minimap-canvas"></canvas>
+                <div class="minimap-viewport" id="minimap-viewport"></div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Horizontal Bottom Panel Resizer -->
+        <div class="splitter splitter-horizontal" id="panel-resizer" role="separator" aria-orientation="horizontal" aria-label="Resize Bottom Panel"></div>
+
+        <!-- Bottom Panel -->
+        <section class="bottom-panel" id="bottom-panel" role="region" aria-label="Bottom Panel">
+          <div class="panel-header">
+            <div class="panel-tabs" role="tablist" aria-label="Bottom Panel Tabs">
+              <button type="button" class="panel-tab" role="tab" id="tab-terminal" aria-selected="false" aria-controls="pane-terminal" data-panel="terminal">Terminal</button>
+              <button type="button" class="panel-tab active" role="tab" id="tab-output" aria-selected="true" aria-controls="pane-output" data-panel="output">Output</button>
+              <button type="button" class="panel-tab" role="tab" id="tab-problems" aria-label="Problems" aria-selected="false" aria-controls="pane-problems" data-panel="problems">
+                <span>Problems</span>
+                <span class="panel-badge hidden" id="problems-badge">0</span>
+              </button>
+              <button type="button" class="panel-tab" role="tab" id="tab-runio" aria-selected="false" aria-controls="pane-runio" data-panel="runio">Run I/O</button>
+              <button type="button" class="panel-tab" role="tab" id="tab-debug" aria-selected="false" aria-controls="pane-debug" data-panel="debug">Debug</button>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="icon-btn" id="btn-close-panel" aria-label="Close Panel" title="Hide Panel (Ctrl+J)">
+                <span class="icon" data-icon="close"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <!-- Terminal Pane -->
+            <div class="panel-pane terminal-pane hidden" id="pane-terminal" role="tabpanel" aria-labelledby="tab-terminal">
+              <div class="terminal-toolbar">
+                <div class="terminal-tabs" id="terminal-tabs" role="tablist" aria-label="Terminal Sessions"></div>
+                <div class="terminal-actions">
+                  <button type="button" class="term-btn" id="btn-term-new" aria-label="New Terminal" title="New Terminal">
+                    <span class="icon" data-icon="plus"></span><span>New</span>
+                  </button>
+                  <button type="button" class="term-btn" id="btn-term-clear" aria-label="Clear Terminal" title="Clear Terminal">Clear</button>
+                  <button type="button" class="term-btn" id="btn-term-kill" aria-label="Kill Terminal" title="Kill Terminal">
+                    <span class="icon" data-icon="trash"></span><span>Kill</span>
+                  </button>
+                </div>
+              </div>
+              <div class="terminal-container" id="terminal-container" aria-label="Terminal"></div>
+            </div>
+
+            <!-- Output Pane -->
+            <div class="panel-pane" id="pane-output" role="tabpanel" aria-labelledby="tab-output" aria-label="Output">
+              <div class="pane-toolbar">
+                <div class="pane-toolbar-group">
+                  <span id="build-status-text">Ready</span>
+                  <span id="build-meta-text" class="log-line-meta"></span>
+                </div>
+                <div class="pane-toolbar-group">
+                  <button type="button" class="term-btn" id="btn-output-clear" aria-label="Clear Output">Clear</button>
+                </div>
+              </div>
+              <div class="output-log" id="output-log" role="log" aria-live="off"></div>
+            </div>
+
+            <!-- Problems Pane -->
+            <div class="panel-pane hidden" id="pane-problems" role="tabpanel" aria-labelledby="tab-problems">
+              <div class="pane-toolbar">
+                <div class="pane-toolbar-group" role="group" aria-label="Filter Problems">
+                  <button type="button" class="filter-pill active" data-severity="all">All (<span id="prob-count-all">0</span>)</button>
+                  <button type="button" class="filter-pill" data-severity="error">Errors (<span id="prob-count-err">0</span>)</button>
+                  <button type="button" class="filter-pill" data-severity="warning">Warnings (<span id="prob-count-warn">0</span>)</button>
+                  <button type="button" class="filter-pill" data-severity="note">Notes (<span id="prob-count-note">0</span>)</button>
+                </div>
+                <button type="button" class="term-btn" id="btn-problems-clear" aria-label="Clear Problems">Clear</button>
+              </div>
+              <div class="problems-list" id="problems-list" role="list" aria-label="Problems"></div>
+            </div>
+
+            <!-- Run I/O Pane -->
+            <div class="panel-pane hidden" id="pane-runio" role="tabpanel" aria-labelledby="tab-runio" aria-label="Run I/O">
+              <div class="pane-toolbar">
+                <div class="runio-actions">
+                  <button type="button" class="term-btn" id="runio-btn-build">Build</button>
+                  <button type="button" class="term-btn" id="runio-btn-run">Run</button>
+                  <button type="button" class="term-btn" id="runio-btn-buildrun">Build &amp; Run</button>
+                  <button type="button" class="term-btn" id="runio-btn-stop">Stop</button>
+                  <button type="button" class="term-btn" id="runio-btn-send-stdin">Send Live Stdin</button>
+                </div>
+                <span id="runio-status" class="log-line-meta">Idle</span>
+              </div>
+              <div class="runio-grid">
+                <div class="runio-field">
+                  <label for="run-args-input">Program Arguments</label>
+                  <input type="text" id="run-args-input" aria-label="Program Arguments" placeholder="e.g. arg1 &quot;hello world&quot;" autocomplete="off" spellcheck="false">
+                  <label for="run-stdin-input" style="margin-top: 6px;">Standard Input</label>
+                  <textarea id="run-stdin-input" aria-label="Standard Input" placeholder="Input sent to stdin when running…" spellcheck="false"></textarea>
+                </div>
+                <div class="runio-field">
+                  <label>Last Program Output</label>
+                  <div class="output-log" id="runio-output-log" style="border: 1px solid var(--border); border-radius: var(--radius-sm); min-height: 76px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Debug Console Pane -->
+            <div class="panel-pane hidden" id="pane-debug" role="tabpanel" aria-labelledby="tab-debug" aria-label="Debug">
+              <div class="pane-toolbar">
+                <span id="debug-console-status">GDB Debugger — idle</span>
+                <div class="pane-toolbar-group">
+                  <button type="button" class="term-btn" id="btn-dbg-console-clear">Clear</button>
+                </div>
+              </div>
+              <div class="output-log" id="debug-console-log"></div>
+              <form class="debug-eval-row" id="debug-eval-form">
+                <input type="text" id="debug-eval-input" aria-label="Evaluate Expression" placeholder="Evaluate GDB expression (e.g. x, i + 1, vec.size())…" autocomplete="off" spellcheck="false">
+                <button type="submit" class="tb-btn primary">Eval</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="status-bar" id="status-bar" role="status" aria-label="Status Bar">
+      <div class="status-left">
+        <button type="button" class="status-item" id="status-problems" title="View Problems">
+          <span id="status-err-count">0 errors</span>
+          <span>·</span>
+          <span id="status-warn-count">0 warnings</span>
+        </button>
+        <button type="button" class="status-item" id="status-doctor" title="Toolchain Doctor">Toolchain</button>
+        <button type="button" class="status-item" id="status-lsp" title="clangd LSP Status">LSP: idle</button>
+        <button type="button" class="status-item hidden" id="status-debug" title="Active Debug Session">GDB</button>
+      </div>
+      <div class="status-right">
+        <button type="button" class="status-item" id="status-cursor" title="Go to Line (Ctrl+G)">Ln 1, Col 1</button>
+        <button type="button" class="status-item" id="status-indent" title="Tab Size (Settings)">Spaces: 4</button>
+        <span class="status-item" id="status-encoding">UTF-8</span>
+        <span class="status-item" id="status-eol">LF</span>
+        <span class="status-item" id="status-lang">Plain Text</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Overlays -->
+  <div class="modal-root" id="modal-root"></div>
+  <div class="context-menu hidden" id="context-menu" role="menu"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

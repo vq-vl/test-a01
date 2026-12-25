@@ -1,0 +1,15 @@
+[package]
+name = "codenova-packer"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "codenova-packer"
+path = "src/main.rs"
+
+[dependencies]
+codenova-common = { path = "../common" }
+
+[dev-dependencies]
+tempfile = { workspace = true }

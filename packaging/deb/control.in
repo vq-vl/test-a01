@@ -1,0 +1,19 @@
+Package: codenova
+Version: @VERSION@
+Section: devel
+Priority: optional
+Architecture: amd64
+Installed-Size: @INSTALLED_SIZE@
+Depends: libc6 (>= 2.34), libgcc-s1
+Recommends: g++, gdb, clangd, clang-format, cmake, ninja-build, google-chrome-stable | chromium | chromium-browser
+Maintainer: CodeNova Project <noreply@codenova.local>
+Homepage: https://github.com/vq-vl/test-a01
+Description: CodeNova C++ IDE (Rust cross-platform desktop code editor)
+ CodeNova is a lightweight, offline-first code editor and C++ IDE built
+ in Rust with an embedded workbench UI, loopback HTTP/WebSocket backend,
+ integrated PTY terminal, compiler diagnostics, optional clangd LSP
+ intelligence, and GDB/MI2 debugging support.
+ .
+ Installed companion prefix: @PREFIX@
+ Executable: @EXEC@
+ Icon: @ICON@

@@ -1,0 +1,20 @@
+[package]
+name = "codenova-uninstaller"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lib]
+name = "codenova_uninstaller"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codenova-uninstall"
+path = "src/main.rs"
+
+[dependencies]
+codenova-common = { path = "../common" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

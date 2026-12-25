@@ -1,0 +1,44 @@
+# Agent teamwork metadata (never commit)
+.agents/
+
+# Rust / Cargo build outputs (do NOT ignore Cargo.lock!)
+/target/
+target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Packaged deliverables (.run, .deb, SHA256SUMS.txt)
+/dist/
+
+# CodeNova workspace build/cache output
+.codenova/
+
+# Python / E2E test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+
+# Logs, temp & editor swap/backup files
+*.log
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+
+# OS & IDE metadata
+.DS_Store
+Thumbs.db
+/.vscode/
+/.idea/

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "language": "cpp",
+  "compiler": "auto",
+  "std": "c++20",
+  "flags": ["-Wall", "-Wextra", "-g"],
+  "includeDirs": ["include"],
+  "sources": ["auto"],
+  "links": [],
+  "args": [],
+  "cwd": "."
+}

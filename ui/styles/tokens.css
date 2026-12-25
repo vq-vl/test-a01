@@ -1,0 +1,254 @@
+/* CodeNova Design Tokens — 100% Offline Dark+ & Light+ Themes */
+
+:root {
+  /* Core Typography (local system stacks — zero external fonts) */
+  --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Liberation Sans", "DejaVu Sans", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", "Consolas", "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
+
+  /* Editor Live Metrics (shared pixel-for-pixel by <textarea> & <pre>) */
+  --editor-font-size: 14px;
+  --editor-line-height: 22px;
+  --editor-tab-size: 4;
+  --editor-letter-spacing: 0px;
+  --editor-pad-top: 10px;
+  --editor-pad-right: 24px;
+  --editor-pad-bottom: 48px;
+  --editor-pad-left: 12px;
+
+  /* Layout Dimensions */
+  --titlebar-h: 36px;
+  --activitybar-w: 48px;
+  --sidebar-w: 256px;
+  --tabbar-h: 36px;
+  --breadcrumb-h: 24px;
+  --panel-h: 230px;
+  --statusbar-h: 24px;
+  --splitter-sz: 4px;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand & Accent */
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-fg: #06131f;
+  --focus-ring: #38bdf8;
+
+  /* Workbench Chrome — Dark+ */
+  --bg-workbench: #181a1f;
+  --bg-titlebar: #1e2127;
+  --bg-activitybar: #1b1e24;
+  --bg-sidebar: #20232a;
+  --bg-editor: #1b1d23;
+  --bg-editor-gutter: #1b1d23;
+  --bg-tabbar: #1e2127;
+  --bg-tab-inactive: #1e2127;
+  --bg-tab-active: #1b1d23;
+  --bg-tab-hover: #262a33;
+  --bg-breadcrumb: #1b1d23;
+  --bg-panel: #191c22;
+  --bg-panel-header: #1e2127;
+  --bg-terminal: #14171c;
+  --bg-statusbar: #151c28;
+  --bg-input: #14161b;
+  --bg-button: #2a2f3a;
+  --bg-button-hover: #353b49;
+  --bg-button-primary: #0284c7;
+  --bg-button-primary-hover: #0369a1;
+  --bg-list-hover: rgba(255, 255, 255, 0.06);
+  --bg-list-active: rgba(56, 189, 248, 0.18);
+  --bg-modal: #21252d;
+  --bg-modal-backdrop: rgba(8, 10, 15, 0.62);
+  --bg-tooltip: #252a34;
+  --bg-active-line: rgba(255, 255, 255, 0.045);
+  --bg-selection: rgba(56, 189, 248, 0.28);
+  --bg-find-match: rgba(234, 179, 8, 0.28);
+  --bg-find-match-active: rgba(249, 115, 22, 0.45);
+  --bg-minimap-viewport: rgba(148, 163, 184, 0.18);
+  --bg-minimap-viewport-hover: rgba(148, 163, 184, 0.28);
+  --bg-scrollbar: rgba(148, 163, 184, 0.22);
+  --bg-scrollbar-hover: rgba(148, 163, 184, 0.4);
+
+  /* Borders */
+  --border: #2c313c;
+  --border-subtle: #252932;
+  --border-strong: #3d4452;
+
+  /* Text */
+  --fg: #d7dae0;
+  --fg-bright: #f1f5f9;
+  --fg-muted: #8b93a6;
+  --fg-dim: #646c7e;
+  --fg-statusbar: #d8e6f5;
+  --fg-on-primary: #ffffff;
+
+  /* Semantic Status Colors */
+  --err: #f87171;
+  --err-bg: rgba(248, 113, 113, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.14);
+  --ok: #34d399;
+  --ok-bg: rgba(52, 211, 153, 0.14);
+  --bp: #ef4444;
+
+  /* Syntax Highlighting — Dark+ */
+  --tok-kw: #c678dd;
+  --tok-type: #4ec9b0;
+  --tok-stl: #56b6c2;
+  --tok-pre: #d19a66;
+  --tok-str: #98c379;
+  --tok-chr: #a3be8c;
+  --tok-cmt: #6c7689;
+  --tok-num: #e5c07b;
+  --tok-fn: #61afef;
+  --tok-ns: #4fc1ff;
+  --tok-op: #89ddff;
+  --tok-attr: #d19a66;
+  --tok-tag: #e06c75;
+  --tok-key: #9cdcfe;
+  --tok-bool: #d19a66;
+  --tok-var: #e06c75;
+  --tok-heading: #61afef;
+  --tok-link: #38bdf8;
+  --tok-err: #f87171;
+
+  /* ANSI 16-Color Palette — Dark+ */
+  --ansi-0: #1e222a;
+  --ansi-1: #e06c75;
+  --ansi-2: #98c379;
+  --ansi-3: #e5c07b;
+  --ansi-4: #61afef;
+  --ansi-5: #c678dd;
+  --ansi-6: #56b6c2;
+  --ansi-7: #abb2bf;
+  --ansi-8: #5c6370;
+  --ansi-9: #ff7b86;
+  --ansi-10: #b2df8a;
+  --ansi-11: #ffd68a;
+  --ansi-12: #7ec8ff;
+  --ansi-13: #d995ee;
+  --ansi-14: #6cd6e2;
+  --ansi-15: #f1f5f9;
+
+  /* Elevation */
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --accent-hover: #0369a1;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --accent-fg: #ffffff;
+  --focus-ring: #0284c7;
+
+  /* Workbench Chrome — Light+ */
+  --bg-workbench: #f3f5f8;
+  --bg-titlebar: #e8ecf2;
+  --bg-activitybar: #e2e7ef;
+  --bg-sidebar: #f0f3f7;
+  --bg-editor: #ffffff;
+  --bg-editor-gutter: #fafbfd;
+  --bg-tabbar: #e8ecf2;
+  --bg-tab-inactive: #e8ecf2;
+  --bg-tab-active: #ffffff;
+  --bg-tab-hover: #dfe5ee;
+  --bg-breadcrumb: #ffffff;
+  --bg-panel: #f7f9fc;
+  --bg-panel-header: #ebeff5;
+  --bg-terminal: #ffffff;
+  --bg-statusbar: #0369a1;
+  --bg-input: #ffffff;
+  --bg-button: #e2e8f0;
+  --bg-button-hover: #cbd5e1;
+  --bg-button-primary: #0284c7;
+  --bg-button-primary-hover: #0369a1;
+  --bg-list-hover: rgba(15, 23, 42, 0.06);
+  --bg-list-active: rgba(2, 132, 199, 0.15);
+  --bg-modal: #ffffff;
+  --bg-modal-backdrop: rgba(15, 23, 42, 0.34);
+  --bg-tooltip: #f8fafc;
+  --bg-active-line: rgba(15, 23, 42, 0.045);
+  --bg-selection: rgba(2, 132, 199, 0.22);
+  --bg-find-match: rgba(250, 204, 21, 0.38);
+  --bg-find-match-active: rgba(249, 115, 22, 0.42);
+  --bg-minimap-viewport: rgba(15, 23, 42, 0.12);
+  --bg-minimap-viewport-hover: rgba(15, 23, 42, 0.22);
+  --bg-scrollbar: rgba(15, 23, 42, 0.22);
+  --bg-scrollbar-hover: rgba(15, 23, 42, 0.38);
+
+  --border: #d4dce6;
+  --border-subtle: #e4eaf2;
+  --border-strong: #b6c2d2;
+
+  --fg: #1e293b;
+  --fg-bright: #0f172a;
+  --fg-muted: #526074;
+  --fg-dim: #7c899e;
+  --fg-statusbar: #f0f9ff;
+  --fg-on-primary: #ffffff;
+
+  --err: #dc2626;
+  --err-bg: rgba(220, 38, 38, 0.10);
+  --warn: #b45309;
+  --warn-bg: rgba(217, 119, 6, 0.12);
+  --info: #1d4ed8;
+  --info-bg: rgba(29, 78, 216, 0.10);
+  --ok: #047857;
+  --ok-bg: rgba(5, 150, 105, 0.12);
+  --bp: #dc2626;
+
+  /* Syntax Highlighting — Light+ */
+  --tok-kw: #7c3aed;
+  --tok-type: #0f766e;
+  --tok-stl: #0369a1;
+  --tok-pre: #9a3412;
+  --tok-str: #15803d;
+  --tok-chr: #166534;
+  --tok-cmt: #64748b;
+  --tok-num: #b45309;
+  --tok-fn: #1d4ed8;
+  --tok-ns: #0e7490;
+  --tok-op: #334155;
+  --tok-attr: #a16207;
+  --tok-tag: #be123c;
+  --tok-key: #0369a1;
+  --tok-bool: #b45309;
+  --tok-var: #b91c1c;
+  --tok-heading: #1d4ed8;
+  --tok-link: #0284c7;
+  --tok-err: #dc2626;
+
+  /* ANSI 16-Color Palette — Light+ */
+  --ansi-0: #1e293b;
+  --ansi-1: #dc2626;
+  --ansi-2: #15803d;
+  --ansi-3: #a16207;
+  --ansi-4: #1d4ed8;
+  --ansi-5: #7e22ce;
+  --ansi-6: #0e7490;
+  --ansi-7: #475569;
+  --ansi-8: #64748b;
+  --ansi-9: #ef4444;
+  --ansi-10: #16a34a;
+  --ansi-11: #ca8a04;
+  --ansi-12: #2563eb;
+  --ansi-13: #9333ea;
+  --ansi-14: #0891b2;
+  --ansi-15: #0f172a;
+
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
+}

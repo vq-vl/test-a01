@@ -1,0 +1,432 @@
+/* CodeNova Overlay Code Editor — Pixel-Locked Metric Parity Invariant */
+
+.editor-shell {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-editor);
+}
+
+.editor-workspace {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Line Number & Breakpoint Gutter */
+.editor-gutter {
+  width: 58px;
+  min-width: 58px;
+  flex-shrink: 0;
+  background: var(--bg-editor-gutter);
+  border-right: 1px solid var(--border-subtle);
+  overflow: hidden;
+  user-select: none;
+  padding-top: var(--editor-pad-top);
+  padding-bottom: var(--editor-pad-bottom);
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  color: var(--fg-dim);
+  position: relative;
+}
+
+.gutter-inner {
+  will-change: transform;
+}
+
+.gutter-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: var(--editor-line-height);
+  padding-right: 8px;
+  padding-left: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+.gutter-line:hover {
+  color: var(--fg);
+}
+
+.gutter-line.active {
+  color: var(--fg-bright);
+  background: var(--bg-active-line);
+}
+
+.gutter-bp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: auto;
+  flex-shrink: 0;
+  background: transparent;
+  transition: background 0.1s ease;
+}
+
+.gutter-line:hover .gutter-bp-dot {
+  background: rgba(239, 68, 68, 0.35);
+}
+
+.gutter-line.has-bp .gutter-bp-dot {
+  background: var(--bp);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.gutter-diag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gutter-diag-dot.error {
+  background: var(--err);
+}
+
+.gutter-diag-dot.warning {
+  background: var(--warn);
+}
+
+.gutter-diag-dot.note {
+  background: var(--info);
+}
+
+.line-number {
+  min-width: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Overlay Scroll Stage */
+.editor-stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-editor);
+}
+
+.editor-active-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--editor-line-height);
+  background: var(--bg-active-line);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/*
+ * STRICT INVARIANT: <textarea class="editor-input editor-layer"> and
+ * <pre class="editor-highlight editor-layer"> share ALL 11 layout & typography
+ * metrics identically via .editor-layer so caret & syntax highlighting never drift.
+ */
+.editor-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  letter-spacing: var(--editor-letter-spacing);
+  tab-size: var(--editor-tab-size);
+  -moz-tab-size: var(--editor-tab-size);
+  padding-top: var(--editor-pad-top);
+  padding-right: var(--editor-pad-right);
+  padding-bottom: var(--editor-pad-bottom);
+  padding-left: var(--editor-pad-left);
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+}
+
+.editor-shell.word-wrap .editor-layer {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.editor-highlight {
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--fg);
+  background: transparent;
+  user-select: none;
+}
+
+.editor-code {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  color: inherit;
+}
+
+.editor-input {
+  z-index: 2;
+  resize: none;
+  outline: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--accent);
+}
+
+.editor-input::selection {
+  background: var(--bg-selection);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.editor-input::placeholder {
+  color: var(--fg-dim);
+  -webkit-text-fill-color: var(--fg-dim);
+}
+
+/* Syntax Token Colors */
+.tok-kw { color: var(--tok-kw); font-weight: 500; }
+.tok-type { color: var(--tok-type); }
+.tok-stl { color: var(--tok-stl); }
+.tok-pre { color: var(--tok-pre); }
+.tok-str { color: var(--tok-str); }
+.tok-chr { color: var(--tok-chr); }
+.tok-cmt { color: var(--tok-cmt); font-style: italic; }
+.tok-num { color: var(--tok-num); }
+.tok-fn { color: var(--tok-fn); }
+.tok-ns { color: var(--tok-ns); }
+.tok-op { color: var(--tok-op); }
+.tok-attr { color: var(--tok-attr); }
+.tok-tag { color: var(--tok-tag); }
+.tok-key { color: var(--tok-key); }
+.tok-bool { color: var(--tok-bool); }
+.tok-var { color: var(--tok-var); }
+.tok-heading { color: var(--tok-heading); font-weight: 700; }
+.tok-link { color: var(--tok-link); text-decoration: underline; }
+.tok-err { color: var(--tok-err); }
+
+/* Non-metric-shifting inline highlights & squigglies */
+.diag-squiggly-error {
+  text-decoration: underline wavy var(--err);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+}
+
+.diag-squiggly-warning {
+  text-decoration: underline wavy var(--warn);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+}
+
+.diag-squiggly-note {
+  text-decoration: underline dotted var(--info);
+  text-underline-offset: 2px;
+}
+
+.find-match {
+  background: var(--bg-find-match);
+  border-radius: 2px;
+}
+
+.find-match.active {
+  background: var(--bg-find-match-active);
+}
+
+.bracket-match {
+  background: rgba(56, 189, 248, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+  border-radius: 2px;
+}
+
+/* Minimap */
+.minimap {
+  width: 88px;
+  min-width: 88px;
+  flex-shrink: 0;
+  position: relative;
+  background: var(--bg-editor);
+  border-left: 1px solid var(--border-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.minimap-viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 40px;
+  background: var(--bg-minimap-viewport);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  pointer-events: none;
+}
+
+.minimap:hover .minimap-viewport {
+  background: var(--bg-minimap-viewport-hover);
+}
+
+/* Find & Replace Floating Bar */
+.find-widget {
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  min-width: 340px;
+  max-width: min(460px, calc(100% - 28px));
+  background: var(--bg-modal);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-input {
+  flex: 1 1 auto;
+  min-width: 120px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 12.5px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.find-input:focus {
+  border-color: var(--accent);
+}
+
+.find-count {
+  min-width: 56px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.find-error {
+  font-size: 11px;
+  color: var(--err);
+  padding: 0 2px;
+}
+
+/* Completion Popup & Hover Tooltip */
+.completion-popup {
+  position: absolute;
+  z-index: 40;
+  min-width: 240px;
+  max-width: 420px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--bg-modal);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 4px;
+}
+
+.completion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.completion-item:hover,
+.completion-item[aria-selected="true"] {
+  background: var(--bg-list-active);
+  color: var(--fg-bright);
+}
+
+.completion-kind {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.completion-detail {
+  color: var(--fg-muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hover-tooltip {
+  position: absolute;
+  z-index: 42;
+  max-width: 480px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px 10px;
+  background: var(--bg-tooltip);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: var(--fg-bright);
+  pointer-events: auto;
+}
+
+@media (max-width: 960px) {
+  .minimap {
+    width: 64px;
+    min-width: 64px;
+  }
+
+  .find-widget {
+    min-width: 280px;
+    right: 8px;
+  }
+}

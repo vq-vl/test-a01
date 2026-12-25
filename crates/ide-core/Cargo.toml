@@ -1,0 +1,27 @@
+[package]
+name = "codenova-ide-core"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lib]
+name = "codenova_ide_core"
+path = "src/lib.rs"
+
+[dependencies]
+codenova-common = { path = "../common" }
+portable-pty = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+walkdir = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }

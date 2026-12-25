@@ -1,0 +1,29 @@
+[package]
+name = "codenova-app-server"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lib]
+name = "codenova_app_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codenova"
+path = "src/main.rs"
+
+[dependencies]
+axum = { workspace = true }
+codenova-common = { path = "../common" }
+codenova-ide-core = { path = "../ide-core" }
+mime_guess = { workspace = true }
+rust-embed = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

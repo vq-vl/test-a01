@@ -1,0 +1,366 @@
+name: Release CodeNova
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  W64DEVKIT_VERSION: "2.12.1"
+  W64DEVKIT_ASSET: "w64devkit-x64-2.12.1.7z.exe"
+  W64DEVKIT_URL: "https://github.com/skeeto/w64devkit/releases/download/v2.12.1/w64devkit-x64-2.12.1.7z.exe"
+  W64DEVKIT_SHA256: "4b83a2d99084cd47a63d7845cfcf6cb21423a2b941ef59f7b17d152d82e3333a"
+
+jobs:
+  windows-installer:
+    name: Windows x86_64 NSIS Installer (Primary)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve application version from Cargo.toml
+        id: meta
+        run: |
+          $cargoText = Get-Content -Raw "Cargo.toml"
+          if ($cargoText -notmatch '(?ms)^\[workspace\.package\].*?^version\s*=\s*"([^"]+)"') {
+            throw "Failed to parse [workspace.package].version from Cargo.toml"
+          }
+          $appVer = $Matches[1]
+          $coreVer = ($appVer -split '[-+]')[0]
+          $viVer = "$coreVer.0"
+          $refName = $env:GITHUB_REF_NAME
+          if ($env:GITHUB_REF -like "refs/tags/v*" -and $refName -ne "v$appVer") {
+            throw "Tag $refName does not match Cargo.toml workspace version v$appVer"
+          }
+          "version=$appVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "vi_version=$viVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "setup_name=CodeNova-$appVer-win-x64-setup.exe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Resolved version=$appVer (VIProductVersion=$viVer)"
+
+      - name: Ensure NSIS (makensis) is installed
+        run: |
+          # windows-latest (windows-2025-vs2026) removed preinstalled NSIS.
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            $nsisDir = "C:\Program Files (x86)\NSIS"
+            if (-not (Test-Path "$nsisDir\makensis.exe")) {
+              choco install nsis --no-progress -y
+            }
+            if (-not (Test-Path "$nsisDir\makensis.exe")) {
+              throw "NSIS installation succeeded but makensis.exe was not found in $nsisDir"
+            }
+            $env:PATH = "$nsisDir;$env:PATH"
+            $nsisDir | Out-File -FilePath $env:GITHUB_PATH -Append
+          }
+          makensis /VERSION
+
+      - name: Install Rust toolchain (x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-msvc-crt-static
+
+      - name: Verify icon and templates exist
+        run: |
+          if (-not (Test-Path "packaging\icons\codenova.ico")) {
+            throw "Missing packaging\icons\codenova.ico"
+          }
+          if (-not (Test-Path "templates\cpp-hello\main.cpp")) {
+            throw "Missing templates\cpp-hello\main.cpp"
+          }
+
+      - name: Build codenova.exe with static CRT (+crt-static)
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cargo build --release --locked --target x86_64-pc-windows-msvc --bin codenova
+          $exe = "target\x86_64-pc-windows-msvc\release\codenova.exe"
+          if (-not (Test-Path $exe)) {
+            throw "Expected release binary missing: $exe"
+          }
+
+      - name: Verify zero dynamic VCRUNTIME140.dll dependency
+        run: |
+          $exe = (Resolve-Path "target\x86_64-pc-windows-msvc\release\codenova.exe").Path
+          $dumpbin = Get-Command dumpbin.exe -ErrorAction SilentlyContinue
+          if (-not $dumpbin) {
+            $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+            if (Test-Path $vswhere) {
+              $found = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+              if ($found) { $dumpbin = Get-Command $found }
+            }
+          }
+          if ($dumpbin) {
+            $deps = (& $dumpbin.Source /nologo /dependents $exe) -join "`n"
+            Write-Host $deps
+          } elseif (Get-Command llvm-readobj -ErrorAction SilentlyContinue) {
+            $deps = (llvm-readobj --coff-imports $exe) -join "`n"
+            Write-Host $deps
+          } else {
+            throw "Neither dumpbin.exe nor llvm-readobj found to verify static CRT imports."
+          }
+          if ($deps -match '(?i)vcruntime140(_1)?\.dll|msvcp140\.dll') {
+            throw "codenova.exe unexpectedly depends on dynamic MSVC runtime DLL(s)!"
+          }
+          Write-Host "OK: zero dynamic VCRUNTIME140/MSVCP140 imports."
+
+      - name: Cache w64devkit SFX archive
+        id: cache-w64devkit
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\w64devkit-cache
+          key: w64devkit-x64-${{ env.W64DEVKIT_VERSION }}-${{ env.W64DEVKIT_SHA256 }}
+
+      - name: Download, verify SHA-256, and extract COPYING from w64devkit
+        run: |
+          $cacheDir = Join-Path $env:RUNNER_TEMP "w64devkit-cache"
+          New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+          $sfxPath = Join-Path $cacheDir $env:W64DEVKIT_ASSET
+          if (-not (Test-Path $sfxPath)) {
+            Write-Host "Downloading $env:W64DEVKIT_URL ..."
+            Invoke-WebRequest -Uri $env:W64DEVKIT_URL -OutFile $sfxPath -UseBasicParsing
+          }
+          $actual = (Get-FileHash -Path $sfxPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:W64DEVKIT_SHA256) {
+            Remove-Item -Force -ErrorAction SilentlyContinue $sfxPath
+            throw "SHA-256 mismatch for $sfxPath (expected $env:W64DEVKIT_SHA256, got $actual)"
+          }
+          Write-Host "Verified w64devkit SHA-256: $actual"
+          & 7z e -y "-o$cacheDir" $sfxPath "w64devkit/COPYING.MinGW-w64-runtime.txt" | Out-Null
+          $copyingPath = Join-Path $cacheDir "COPYING.MinGW-w64-runtime.txt"
+          if (-not (Test-Path $copyingPath) -or (Get-Item $copyingPath).Length -eq 0) {
+            throw "Failed to extract COPYING.MinGW-w64-runtime.txt from $sfxPath"
+          }
+
+      - name: Build Windows NSIS setup installer
+        run: |
+          $root = (Resolve-Path ".").Path
+          $distDir = Join-Path $root "dist"
+          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+          $cacheDir = Join-Path $env:RUNNER_TEMP "w64devkit-cache"
+          $appExe = (Resolve-Path "target\x86_64-pc-windows-msvc\release\codenova.exe").Path
+          $sfxPath = Join-Path $cacheDir $env:W64DEVKIT_ASSET
+          $copyingPath = Join-Path $cacheDir "COPYING.MinGW-w64-runtime.txt"
+          $iconPath = (Resolve-Path "packaging\icons\codenova.ico").Path
+          $templatesDir = (Resolve-Path "templates").Path.TrimEnd('\')
+          $outFile = Join-Path $distDir "${{ steps.meta.outputs.setup_name }}"
+          $nsiScript = (Resolve-Path "packaging\windows\installer.nsi").Path
+
+          & makensis /V3 `
+            "/DAPP_VERSION=${{ steps.meta.outputs.version }}" `
+            "/DAPP_VI_VERSION=${{ steps.meta.outputs.vi_version }}" `
+            "/DAPP_EXE=$appExe" `
+            "/DW64DEVKIT_SFX=$sfxPath" `
+            "/DICON_PATH=$iconPath" `
+            "/DTEMPLATES_DIR=$templatesDir" `
+            "/DCOPYING_FILE=$copyingPath" `
+            "/DOUT_FILE=$outFile" `
+            $nsiScript
+          if ($LASTEXITCODE -ne 0) {
+            throw "makensis failed with exit code $LASTEXITCODE"
+          }
+          if (-not (Test-Path $outFile)) {
+            throw "Expected NSIS output missing: $outFile"
+          }
+          $hash = (Get-FileHash -Path $outFile -Algorithm SHA256).Hash.ToLowerInvariant()
+          $line = "$hash  ${{ steps.meta.outputs.setup_name }}"
+          Set-Content -Path "$outFile.sha256" -Value $line -Encoding ascii
+          Write-Host "Built installer: $outFile"
+          Write-Host "SHA256: $line"
+
+      - name: Native Windows installer smoke test (install -> doctor -> C++20 -> uninstall)
+        run: |
+          $setup = (Resolve-Path "dist\${{ steps.meta.outputs.setup_name }}").Path
+          $instDir = "C:\CodeNovaSmoke"
+          if (Test-Path $instDir) {
+            Remove-Item -Recurse -Force $instDir
+          }
+          $workDir = Join-Path $env:RUNNER_TEMP "codenova-cpp-smoke"
+          if (Test-Path $workDir) { Remove-Item -Recurse -Force $workDir }
+          New-Item -ItemType Directory -Force -Path $workDir | Out-Null
+
+          try {
+            # /D= must be the final argument and unquoted per NSIS contract.
+            $proc = Start-Process -FilePath $setup -ArgumentList @("/S", "/D=$instDir") -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {
+              throw "Silent install failed with exit code $($proc.ExitCode)"
+            }
+
+            $required = @(
+              "$instDir\codenova.exe",
+              "$instDir\w64devkit\bin\g++.exe",
+              "$instDir\w64devkit\COPYING.MinGW-w64-runtime.txt",
+              "$instDir\THIRD_PARTY_NOTICES\COPYING.MinGW-w64-runtime.txt",
+              "$instDir\Uninstall.exe"
+            )
+            foreach ($p in $required) {
+              if (-not (Test-Path $p)) { throw "Missing expected installed file: $p" }
+            }
+
+            $verOut = (& "$instDir\codenova.exe" --version).Trim()
+            if ($verOut -ne "CodeNova ${{ steps.meta.outputs.version }}") {
+              throw "Unexpected --version output: '$verOut'"
+            }
+
+            $docRaw = & "$instDir\codenova.exe" --doctor --json
+            if ($LASTEXITCODE -ne 0) { throw "--doctor --json failed ($LASTEXITCODE)" }
+            $doc = $docRaw | ConvertFrom-Json
+            if ($doc.status -ne "ok") { throw "Doctor status not ok: $docRaw" }
+            $bundled = $doc.compilers | Where-Object { $_.path -like "*w64devkit*g++.exe" -and $_.smokeTestOk -eq $true }
+            if (-not $bundled) { throw "Bundled w64devkit g++.exe with smokeTestOk=true not detected: $docRaw" }
+
+            $src = Join-Path $workDir "hello.cpp"
+            $bin = Join-Path $workDir "hello.exe"
+            @'
+          #include <iostream>
+          #include <ranges>
+          int main() {
+            int sum = 0;
+            for (int v : std::views::iota(1, 5)) sum += v;
+            std::cout << "CODENOVA_WIN_CPP20_OK:" << sum << '\n';
+            return 0;
+          }
+          '@ | Set-Content -Path $src -Encoding utf8
+            & "$instDir\w64devkit\bin\g++.exe" -std=c++20 -Wall -Wextra $src -o $bin
+            if ($LASTEXITCODE -ne 0) { throw "Bundled g++.exe C++20 compile failed ($LASTEXITCODE)" }
+            $runOut = (& $bin).Trim()
+            if ($runOut -ne "CODENOVA_WIN_CPP20_OK:10") { throw "Unexpected C++20 output: '$runOut'" }
+
+            # _?= runs Uninstall.exe synchronously in-place for automation.
+            $uproc = Start-Process -FilePath "$instDir\Uninstall.exe" -ArgumentList @("/S", "_?=$instDir") -Wait -PassThru
+            if ($uproc.ExitCode -ne 0) {
+              throw "Silent uninstall failed with exit code $($uproc.ExitCode)"
+            }
+            if ((Test-Path "$instDir\codenova.exe") -or (Test-Path "$instDir\w64devkit")) {
+              throw "Uninstall left codenova.exe or w64devkit behind in $instDir"
+            }
+            Write-Host "Native Windows installer smoke test PASSED."
+          } finally {
+            if (Test-Path $instDir) { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $instDir }
+            if (Test-Path $workDir) { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $workDir }
+          }
+
+      - name: Setup Python for Windows E2E smoke suite
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests/e2e/test_windows_smoke.py
+        env:
+          CODENOVA_WIN_SETUP_EXE: ${{ github.workspace }}\dist\${{ steps.meta.outputs.setup_name }}
+          CODENOVA_COLLECT_WINDOWS: "1"
+        run: |
+          python -m pip install --upgrade pip pytest
+          python -m pytest -v --confcutdir=tests/e2e tests/e2e/test_windows_smoke.py
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          if-no-files-found: error
+          path: |
+            dist/${{ steps.meta.outputs.setup_name }}
+            dist/${{ steps.meta.outputs.setup_name }}.sha256
+
+  linux-installers:
+    name: Linux x86_64 Companion Installers (.run / .deb)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux companion toolchain & packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ gdb clangd clang-format cmake ninja-build dpkg-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-x86_64
+
+      - name: Build release workspace binaries
+        run: ./scripts/build.sh
+
+      - name: Build Linux .run and .deb packages
+        run: |
+          if [ ! -x "./scripts/package.sh" ]; then
+            echo "error: ./scripts/package.sh is missing or not executable" >&2
+            exit 1
+          fi
+          ./scripts/package.sh
+          ls -lh dist/
+
+      - name: Smoke test Linux .run installer
+        run: |
+          RUN_FILE="$(find dist -maxdepth 1 -name 'codenova-*-linux-x86_64-setup.run' -print -quit)"
+          if [ -z "$RUN_FILE" ]; then
+            echo "error: .run installer not found in dist/" >&2
+            exit 1
+          fi
+          chmod +x "$RUN_FILE"
+          "$RUN_FILE" --verify
+          rm -rf /tmp/cn-smoke
+          "$RUN_FILE" --silent --prefix /tmp/cn-smoke --no-desktop --no-bin-link --no-launch
+          /tmp/cn-smoke/bin/codenova --version
+          /tmp/cn-smoke/bin/codenova --doctor --json
+          "$RUN_FILE" --uninstall --silent --prefix /tmp/cn-smoke
+          test ! -e /tmp/cn-smoke/bin/codenova
+          rm -rf /tmp/cn-smoke
+
+      - name: Upload Linux installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installers
+          if-no-files-found: error
+          path: |
+            dist/codenova-*-linux-x86_64-setup.run
+            dist/codenova_*_amd64.deb
+            dist/SHA256SUMS.txt
+
+  github-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - windows-installer
+      - linux-installers
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Compute merged SHA256SUMS.txt
+        run: |
+          cd release-assets
+          rm -f SHA256SUMS.txt *.sha256
+          sha256sum *.exe *.run *.deb > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

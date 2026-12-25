@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="CodeNova Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#13223b"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#2563eb" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.6"/>
+    </linearGradient>
+    <radialGradient id="novaGlow" cx="128" cy="118" r="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#3b82f6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leftBracket" x1="42" y1="84" x2="108" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="rightBracket" x1="148" y1="84" x2="214" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="slashGrad" x1="144" y1="68" x2="112" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="starGrad" x1="176" y1="42" x2="216" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle badge -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bgGrad)"/>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#novaGlow)"/>
+  <rect x="11" y="11" width="234" height="234" rx="51" fill="none" stroke="url(#borderGrad)" stroke-width="5"/>
+
+  <!-- Subtle orbital ring -->
+  <ellipse cx="128" cy="132" rx="84" ry="26" transform="rotate(-18 128 132)"
+           fill="none" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="3"/>
+
+  <!-- Left bracket < -->
+  <path d="M98 84 L48 130 L98 176" fill="none" stroke="url(#leftBracket)"
+        stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right bracket > -->
+  <path d="M158 84 L208 130 L158 176" fill="none" stroke="url(#rightBracket)"
+        stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Center slash / -->
+  <path d="M144 74 L112 186" fill="none" stroke="url(#slashGrad)"
+        stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Nova four-point spark -->
+  <path d="M194 34 L200.5 55.5 L222 62 L200.5 68.5 L194 90 L187.5 68.5 L166 62 L187.5 55.5 Z"
+        fill="url(#starGrad)"/>
+  <circle cx="194" cy="62" r="5" fill="#ffffff"/>
+  <circle cx="62" cy="196" r="4.5" fill="#22d3ee" fill-opacity="0.7"/>
+</svg>

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CodeNova
+GenericName=C++ IDE
+Comment=CodeNova v@VERSION@ — Lightweight Rust-powered desktop IDE for C++
+Exec=@EXEC@ %F
+TryExec=@EXEC@
+Path=@PREFIX@
+Icon=@ICON@
+Terminal=false
+Categories=Development;IDE;
+MimeType=text/x-c++src;text/x-c++hdr;text/x-csrc;text/x-chdr;text/x-cmake;text/plain;
+StartupWMClass=CodeNova
+StartupNotify=true
+Keywords=code;editor;ide;cpp;c++;rust;clangd;gdb;

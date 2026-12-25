@@ -1,0 +1,24 @@
+[package]
+name = "codenova-setup"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lib]
+name = "codenova_setup"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codenova-setup"
+path = "src/main.rs"
+
+[dependencies]
+codenova-common = { path = "../common" }
+codenova-uninstaller = { path = "../uninstaller" }
+serde_json = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
